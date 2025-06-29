@@ -1,8 +1,11 @@
 import os
 from dotenv import load_dotenv
+from datetime import datetime, timedelta
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 load_dotenv()
 URL = os.getenv("TARGET_URL")
@@ -10,24 +13,54 @@ USERNAME = os.getenv("USERNAME")
 PASSWORD = os.getenv("PASSWORD")
 
 options = Options()
-options.set_preference("signon.autofillForms", False)
-options.set_preference("signon.rememberSignons", False)
-options.set_preference("credentials_enable_service", False)
+
+options.set_preference("signon.rememberSignons", False)  
+options.set_preference("signon.autofillForms", False)    
+options.set_preference("signon.autologin.proxy", False)  
+options.set_preference("security.insecure_field_warning.contextual.enabled", False)
 
 driver = webdriver.Firefox(options=options)
 driver.implicitly_wait(5)
 driver.get(URL)
 driver.maximize_window()
 
+wait = WebDriverWait(driver, 10)
+
+def get_next_workday():
+    today = datetime.today()
+    weekday = today.weekday() 
+
+    if weekday == 4:  
+        delta = 3
+    elif weekday == 5:  
+        delta = 2
+    elif weekday == 6:  
+        delta = 1
+    else:
+        delta = 1 
+
+    next_workday = today + timedelta(days=delta)
+    return next_workday.strftime("%m/%d/%Y")
+
 # Login
-username = driver.find_element(By.NAME, "Username")
+username = wait.until(EC.visibility_of_element_located((By.NAME, "Username")))
 username.clear()
 username.send_keys(USERNAME)
 
-password = driver.find_element(By.NAME, "password")
+password = wait.until(EC.visibility_of_element_located((By.NAME, "password")))
 password.clear()
 password.send_keys(PASSWORD)
 
 driver.find_element(By.XPATH, "//input[@type='submit']").click()
 
+# Navigate to pdfs
+driver.switch_to.frame("AdminMenu")
+driver.find_element(By.LINK_TEXT, "My Orders").click()
 
+driver.switch_to.default_content()
+wait.until(EC.frame_to_be_available_and_switch_to_it("AdminContent"))
+
+calender = driver.find_element(By.ID, "defaultDatePicker")
+calender.clear()
+calender.send_keys(get_next_workday())
+driver.find_element(By.NAME, "go").click() 

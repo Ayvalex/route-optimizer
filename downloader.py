@@ -6,6 +6,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+import time
+import random
 
 load_dotenv()
 URL = os.getenv("TARGET_URL")
@@ -41,6 +43,9 @@ driver.maximize_window()
 
 wait = WebDriverWait(driver, 10)
 
+def human_delay(min_seconds=4.0, max_seconds=6.0):
+    time.sleep(random.uniform(min_seconds, max_seconds))
+
 def get_next_workday():
     today = datetime.today()
     weekday = today.weekday() 
@@ -68,9 +73,13 @@ password.send_keys(PASSWORD)
 
 driver.find_element(By.XPATH, "//input[@type='submit']").click()
 
+human_delay()
+
 # Navigate to pdfs
-driver.switch_to.frame("AdminMenu")
+wait.until(EC.frame_to_be_available_and_switch_to_it("AdminMenu"))
 driver.find_element(By.LINK_TEXT, "My Orders").click()
+
+human_delay()
 
 driver.switch_to.default_content()
 wait.until(EC.frame_to_be_available_and_switch_to_it("AdminContent"))
@@ -79,6 +88,8 @@ calender = driver.find_element(By.ID, "defaultDatePicker")
 calender.clear()
 calender.send_keys(get_next_workday())
 driver.find_element(By.NAME, "go").click() 
+
+human_delay()
 
 # Download pdfs
 hh_button = wait.until(EC.element_to_be_clickable((By.XPATH, "//input[@value='Print All HH Orders']")))

@@ -81,19 +81,8 @@ calender.send_keys(get_next_workday())
 driver.find_element(By.NAME, "go").click() 
 
 # Download pdfs
-pdfs = driver.find_elements(By.XPATH, "//input[@value='print order']")
-print(len(pdfs))
-#pdfs[0].click()
-# driver.find_element(By.XPATH, "(//td /input[@type='button'])[1]").click()
+hh_button = wait.until(EC.element_to_be_clickable((By.XPATH, "//input[@value='Print All HH Orders']")))
+hh_button.click()
 
-for index, pdf_button in enumerate(pdfs):
-    try:
-        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", pdf_button)
-
-        WebDriverWait(driver, 10).until(EC.element_to_be_clickable(pdf_button))
-
-        pdf_button.click()
-        print(f"Clicked PDF button {index + 1}")
-
-    except Exception as e:
-        print(f"Error clicking button {index + 1}: {e}")
+ltc_button = wait.until(EC.element_to_be_clickable((By.XPATH, "//input[@value='Print All LTC Orders']")))
+ltc_button.click()

@@ -1,6 +1,7 @@
 import fitz
 import os
 from dotenv import load_dotenv
+import re
 
 load_dotenv()
 PDF_PASSWORD = os.getenv("PDF_PASSWORD")
@@ -10,7 +11,7 @@ folder_path = 'pdf_downloads'
 
 pdf_files = [f for f in os.listdir(folder_path) if f.lower().endswith('.pdf')]
 
-merged_pdf = fitz.open()
+records = []
 
 for pdf_file in pdf_files:
     pdf_path = os.path.join(folder_path, pdf_file)
@@ -22,9 +23,23 @@ for pdf_file in pdf_files:
             print(f"Could not open {pdf_file} with the provided password.")
             continue
 
-    for page_number in range(len(doc)):
-        page = doc[page_number]
-        if KEYWORD.lower() in page.get_text().lower():
-            print(f"Keyword found on page {page_number} of {pdf_file}")
+    for page in doc:
+        page_text = page.get_text()
+
+        if KEYWORD.lower() in page_text.lower():
+            match = re.search(r"Name\s*(.*?)\s*MRN", page_text, re.DOTALL | re.IGNORECASE)
+            name = match.group(1).strip() if match else ""
+
+            match = re.search(r"Address:\s*(.*?)\s*Phone", page_text, re.DOTALL | re.IGNORECASE)
+            address = match.group(1).strip() if match else ""
+            address = re.sub(r'\s+', ' ', address)
+
+            records.append({
+                "name": name,
+                "address": address
+            })
 
     doc.close()
+
+for record in records:
+    print(record)

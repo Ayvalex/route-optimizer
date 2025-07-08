@@ -20,14 +20,19 @@ def extract_draw_time(text):
     if match:
         hour = int(match.group(1))
         minute = int(match.group(2)) if match.group(2) else 0
-        
+
         return f"{hour:02}:{minute:02}"
 
     return None
 
 def safe_search(pattern, text):
     match = re.search(pattern, text, re.DOTALL | re.IGNORECASE)
+
     return match.group(1).strip() if match else ""
+
+def keyword_present(text, keyword):
+
+    return keyword.lower() in text.lower()
 
 pdf_files = [f for f in os.listdir(folder_path) if f.lower().endswith('.pdf')]
 
@@ -52,12 +57,38 @@ for pdf_file in pdf_files:
             address = re.sub(r'\s+', ' ', address).strip()
 
             draw_time_section = safe_search(r"(?:Service Notes:|Tests Ordered:)\s*(.*?)\s*Authorized", page_text)
+            location_section = safe_search(r"Draw Location:\s*(.*?)\s*Address", page_text)
+
             draw_time = extract_draw_time(draw_time_section)
+            has_draw_time = bool(draw_time)
+            has_home = keyword_present(location_section, "home")
+            has_amcah = keyword_present(page_text, "amcah")
+
+            # No draw time, no amcah, no home - LTC   
+            # Draw time, no amcah, no home - LTCT 
+            # No draw time, no amcah, home - HH   
+            # Draw time, no amcah, home - HHT 
+            # No draw time, amcah, home - HHM
+            # Draw time, amcah, home - HHMT
+
+            lookup = {
+                (False, False, False): "LTC",
+                (True,  False, False): "LTCT",
+                (False, False, True):  "HH",
+                (True,  False, True):  "HHT",
+                (False, True,  True):  "HHM",
+                (True, True, True):    "HHMT"
+            }
+
+            key = (has_draw_time, has_amcah, has_home)
+            result = lookup[key]
 
             records.append({
                 "name": name,
                 "address": address,
-                "draw_time": draw_time
+                "type": result,
+                "draw_time": draw_time,
+                "service_time": 15
             })
 
     doc.close()

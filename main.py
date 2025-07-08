@@ -71,7 +71,7 @@ for pdf_file in pdf_files:
             # No draw time, amcah, home - HHM
             # Draw time, amcah, home - HHMT
 
-            lookup = {
+            type_lookup = {
                 (False, False, False): "LTC",
                 (True,  False, False): "LTCT",
                 (False, False, True):  "HH",
@@ -81,17 +81,18 @@ for pdf_file in pdf_files:
             }
 
             key = (has_draw_time, has_amcah, has_home)
-            result = lookup[key]
-
+            type = type_lookup[key]
+            
             records.append({
                 "name": name,
                 "address": address,
-                "type": result,
+                "type": type,
                 "draw_time": draw_time,
-                "service_time": 15
+                "service_time": 6 if type in ("LTC", "LTCT") else 15
             })
 
     doc.close()
 
 for record in records:
     print(record)
+

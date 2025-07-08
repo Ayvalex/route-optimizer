@@ -95,3 +95,25 @@ for pdf_file in pdf_files:
 
 for record in records:
     print(record)
+
+NAME = os.getenv("NAME")
+HOME_ADDRESS = os.getenv("HOME_ADDRESS")
+
+records.append({
+                "name": NAME,
+                "address": HOME_ADDRESS,
+                "type": "HOME",
+                "draw_time": None,
+                "service_time": 0
+            })
+
+DROPOFF_NAME = os.getenv("DROPOFF_NAME")
+DROPOFF_ADDRESS = os.getenv("DROPOFF_ADDRESS")
+
+records.append({
+                "name": DROPOFF_NAME,
+                "address": DROPOFF_ADDRESS,
+                "type": "DROPOFF",
+                "draw_time": None,
+                "service_time": 30
+            })

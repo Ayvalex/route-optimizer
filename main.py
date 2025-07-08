@@ -64,10 +64,10 @@ for pdf_file in pdf_files:
             has_home = keyword_present(location_section, "home")
             has_amcah = keyword_present(page_text, "amcah")
 
-            # No draw time, no amcah, no home - LTC   
-            # Draw time, no amcah, no home - LTCT 
-            # No draw time, no amcah, home - HH   
-            # Draw time, no amcah, home - HHT 
+            # No draw time, no amcah, no home - LTC
+            # Draw time, no amcah, no home - LTCT
+            # No draw time, no amcah, home - HH
+            # Draw time, no amcah, home - HHT
             # No draw time, amcah, home - HHM
             # Draw time, amcah, home - HHMT
 
@@ -82,7 +82,7 @@ for pdf_file in pdf_files:
 
             key = (has_draw_time, has_amcah, has_home)
             type = type_lookup[key]
-            
+
             records.append({
                 "name": name,
                 "address": address,
@@ -95,4 +95,3 @@ for pdf_file in pdf_files:
 
 for record in records:
     print(record)
-

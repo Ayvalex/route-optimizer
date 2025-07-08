@@ -95,5 +95,7 @@ human_delay()
 hh_button = wait.until(EC.element_to_be_clickable((By.XPATH, "//input[@value='Print All HH Orders']")))
 hh_button.click()
 
-ltc_button = wait.until(EC.element_to_be_clickable((By.XPATH, "//input[@value='Print All LTC Orders']")))
+wait.until(EC.invisibility_of_element_located((By.ID, "loading")))
+
+ltc_button = wait.until(EC.visibility_of_element_located((By.XPATH, "//input[@value='Print All LTC Orders']")))
 ltc_button.click()

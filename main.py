@@ -117,3 +117,43 @@ records.append({
                 "draw_time": None,
                 "service_time": 30
             })
+
+print()
+
+from collections import defaultdict
+
+type_priority = {
+    "HH": 1,
+    "HHT": 2,
+    "HHM": 3,
+    "HHMT": 4,
+    "LTC": 1,
+    "LTCT": 2
+}
+
+grouped = defaultdict(list)
+deduplicated_records = []
+
+for record in records:
+    key = (record["name"], record["address"])
+    grouped[key].append(record)
+
+for key, recs in grouped.items():
+    types = set(r["type"] for r in recs)
+
+    is_group_a = any(t in {"HH", "HHT", "HHM", "HHMT"} for t in types)
+    is_group_b = any(t in {"LTC", "LTCT"} for t in types)
+
+    if is_group_a and is_group_b:
+        print(f"Warning: Mixed type groups for {key}.")
+        deduplicated_records.extend(recs)
+        continue
+
+    if len(types) == 1:
+        deduplicated_records.append(recs[0])
+    else:
+        best_record = max(recs, key=lambda r: type_priority.get(r["type"], 0))
+        deduplicated_records.append(best_record)
+
+for record in deduplicated_records:
+    print(record)

@@ -4,3 +4,4 @@ __pycache__/
 *.log
 pdf_downloads/
 custom_files/
+*.json

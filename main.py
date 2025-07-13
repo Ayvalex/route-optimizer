@@ -158,18 +158,37 @@ for key, recs in grouped.items():
 for record in deduplicated_records:
     print(record)
 
-import os
+print()
+
+import json, os
 import requests
 
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+CACHE_FILE = 'geocode_cache.json'
+
+if os.path.exists(CACHE_FILE):
+    with open(CACHE_FILE, 'r') as f:
+        geocode_cache = json.load(f)
+else:
+    geocode_cache = {}
 
 def geocode_address(address):
-    url = "https://maps.googleapis.com/maps/api/geocode/json"
-    params = {"address": address, "key": GOOGLE_API_KEY}
+    if address in geocode_cache:
+        return geocode_cache[address]
+
+    print("NOT IN CACHE")
+    
+    url = f"https://maps.googleapis.com/maps/api/geocode/json"
+    params = {"address": address, "key": GOOGLE_API_KEY }
     response = requests.get(url, params=params).json()
 
     if response['status'] == 'OK':
         location = response['results'][0]['geometry']['location']
+        geocode_cache[address] = location
+
+        with open(CACHE_FILE, 'w') as f:
+            json.dump(geocode_cache, f, indent=2)
+
         return location
     else:
         print("Error:", response['status'])
@@ -178,7 +197,10 @@ def geocode_address(address):
 for record in deduplicated_records:
     coords = geocode_address(record["address"])
     record["coords"] = coords
+    if coords:
+        print(f"{record['address']} → {coords}")
+
+print()
 
 for record in deduplicated_records:
     print(record)
-

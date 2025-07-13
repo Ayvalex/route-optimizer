@@ -157,3 +157,28 @@ for key, recs in grouped.items():
 
 for record in deduplicated_records:
     print(record)
+
+import os
+import requests
+
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+
+def geocode_address(address):
+    url = "https://maps.googleapis.com/maps/api/geocode/json"
+    params = {"address": address, "key": GOOGLE_API_KEY}
+    response = requests.get(url, params=params).json()
+
+    if response['status'] == 'OK':
+        location = response['results'][0]['geometry']['location']
+        return location
+    else:
+        print("Error:", response['status'])
+        return None
+
+for record in deduplicated_records:
+    coords = geocode_address(record["address"])
+    record["coords"] = coords
+
+for record in deduplicated_records:
+    print(record)
+

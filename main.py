@@ -197,10 +197,45 @@ def geocode_address(address):
 for record in deduplicated_records:
     coords = geocode_address(record["address"])
     record["coords"] = coords
-    if coords:
-        print(f"{record['address']} → {coords}")
+    """ if coords:
+        print(f"{record['address']} → {coords}") """
 
-print()
+#print()
 
 for record in deduplicated_records:
     print(record)
+
+import requests
+import json
+
+VALHALLA_URL = "http://localhost:8002/route"
+
+matrix_request = {
+    "sources": [{"lat": record["coords"]["lat"], "lon": record["coords"]["lng"]} for record in deduplicated_records],
+    "targets": [{"lat": record["coords"]["lat"], "lon": record["coords"]["lng"]} for record in deduplicated_records],
+    "costing": "auto"
+}
+
+response = requests.post(
+    "http://localhost:8002/sources_to_targets",
+    headers={"Content-Type": "application/json"},
+    data=json.dumps(matrix_request)
+)
+
+time_matrix = []
+
+if response.ok:
+    result = response.json()
+    for r in result["sources_to_targets"]:
+        row = []
+        for c in r:
+            row.append(c["time"])
+            
+        time_matrix.append(row) 
+else:
+    print("Error:", response.status_code, response.text)
+
+print()
+
+for row in time_matrix:
+    print(row)

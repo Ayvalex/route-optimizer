@@ -158,6 +158,18 @@ for key, recs in grouped.items():
 for record in deduplicated_records:
     print(record)
 
+for row in deduplicated_records:
+    if row["type"] == "HOME":
+        row["time_window"] = ("04:00", "04:00")
+    elif row["type"] == "LTC":
+        row["time_window"] = ("04:00", "07:00")
+    elif row["type"] == "HH":
+        row["time_window"] = ("07:00", "22:00")
+    elif row["type"] == "HHM":
+        row["time_window"] = ("07:00", "12:00")
+    elif row["type"] in ("LTCT", "HHT", "HHMT"):
+        row["time_window"] = (row["draw_time"], row["draw_time"])
+
 print()
 
 import json, os

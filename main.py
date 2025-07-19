@@ -110,13 +110,13 @@ records.append({
 DROPOFF_NAME = os.getenv("DROPOFF_NAME")
 DROPOFF_ADDRESS = os.getenv("DROPOFF_ADDRESS")
 
-records.append({
+""" records.append({
                 "name": DROPOFF_NAME,
                 "address": DROPOFF_ADDRESS,
                 "type": "DROPOFF",
                 "draw_time": None,
                 "service_time": 30
-            })
+            }) """
 
 print()
 
@@ -251,3 +251,17 @@ print()
 
 for row in time_matrix:
     print(row)
+
+def hhmm_to_seconds(hhmm):
+    h, m = map(int, hhmm.split(':'))
+    return h * 3600 + m * 60
+
+for record in deduplicated_records:
+    record["time_window_sec"] = (hhmm_to_seconds(record["time_window"][0]), hhmm_to_seconds(record["time_window"][1]))
+    print(record)
+
+time_windows_sec = [(r['time_window_sec'][0], r['time_window_sec'][1]) for r in deduplicated_records]
+service_times_sec = [r['service_time'] * 60 for r in deduplicated_records]
+
+print(time_windows_sec)
+print(service_times_sec)

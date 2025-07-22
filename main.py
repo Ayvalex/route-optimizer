@@ -265,3 +265,81 @@ service_times_sec = [r['service_time'] * 60 for r in deduplicated_records]
 
 print(time_windows_sec)
 print(service_times_sec)
+
+from ortools.constraint_solver import routing_enums_pb2
+from ortools.constraint_solver import pywrapcp
+
+def create_data_model():
+    data = {}
+    data["time_matrix"] = time_matrix
+    data["num_locations"] = len(time_matrix)
+    data["num_vehicles"] = 1
+    data["depot"] = data["num_locations"] - 1
+    return data
+
+def print_solution(data, manager, routing, solution):
+    total_time = 0
+    for vehicle_id in range(data["num_vehicles"]):
+        if not routing.IsVehicleUsed(solution, vehicle_id):
+            continue
+        index = routing.Start(vehicle_id)
+        plan_output = f"\nRoute for vehicle {vehicle_id}:\n"
+        while not routing.IsEnd(index):
+            node_index = manager.IndexToNode(index)
+            time_var = routing.GetDimensionOrDie("Time").CumulVar(index)
+            arrival = solution.Value(time_var)
+            plan_output += f" -> Node {node_index} Arrival({arrival})\n"
+            index = solution.Value(routing.NextVar(index))
+        node_index = manager.IndexToNode(index)
+        time_var = routing.GetDimensionOrDie("Time").CumulVar(index)
+        arrival = solution.Value(time_var)
+        plan_output += f" -> Node {node_index} Arrival({arrival})\n"
+        total_time += arrival
+        print(plan_output)
+    print(f"Total time of all routes: {total_time} seconds")
+
+def main():
+    data = create_data_model()
+
+    manager = pywrapcp.RoutingIndexManager(
+        data["num_locations"], data["num_vehicles"], data["depot"]
+    )
+    routing = pywrapcp.RoutingModel(manager)
+
+    def time_callback(from_index, to_index):
+        from_node = manager.IndexToNode(from_index)
+        to_node = manager.IndexToNode(to_index)
+        return data["time_matrix"][from_node][to_node]
+
+    transit_callback_index = routing.RegisterTransitCallback(time_callback)
+    routing.SetArcCostEvaluatorOfAllVehicles(transit_callback_index)
+
+    routing.AddDimension(
+        transit_callback_index,
+        0,
+        24 * 3600,
+        False,
+        "Time"
+    )
+    time_dimension = routing.GetDimensionOrDie("Time")
+
+    for i in range(data["num_vehicles"]):
+        routing.AddVariableMinimizedByFinalizer(time_dimension.CumulVar(routing.Start(i)))
+        routing.AddVariableMinimizedByFinalizer(time_dimension.CumulVar(routing.End(i)))
+
+    search_params = pywrapcp.DefaultRoutingSearchParameters()
+    search_params.first_solution_strategy = (
+        routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
+    )
+    search_params.time_limit.FromSeconds(20)
+    search_params.log_search = True
+
+    solution = routing.SolveWithParameters(search_params)
+
+    if solution:
+        print_solution(data, manager, routing, solution)
+    else:
+        print("No solution found.")
+
+if __name__ == "__main__":
+    main()

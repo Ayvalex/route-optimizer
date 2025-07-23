@@ -38,6 +38,17 @@ pdf_files = [f for f in os.listdir(folder_path) if f.lower().endswith('.pdf')]
 
 records = []
 
+NAME = os.getenv("NAME")
+HOME_ADDRESS = os.getenv("HOME_ADDRESS")
+
+records.append({
+                "name": NAME,
+                "address": HOME_ADDRESS,
+                "type": "HOME",
+                "draw_time": None,
+                "service_time": 0
+            })
+
 for pdf_file in pdf_files:
     pdf_path = os.path.join(folder_path, pdf_file)
 
@@ -95,17 +106,6 @@ for pdf_file in pdf_files:
 
 for record in records:
     print(record)
-
-NAME = os.getenv("NAME")
-HOME_ADDRESS = os.getenv("HOME_ADDRESS")
-
-records.append({
-                "name": NAME,
-                "address": HOME_ADDRESS,
-                "type": "HOME",
-                "draw_time": None,
-                "service_time": 0
-            })
 
 DROPOFF_NAME = os.getenv("DROPOFF_NAME")
 DROPOFF_ADDRESS = os.getenv("DROPOFF_ADDRESS")
@@ -273,11 +273,14 @@ def create_data_model():
     data = {}
     data["time_matrix"] = time_matrix
     data["num_locations"] = len(time_matrix)
+    data["time_windows"] = time_windows_sec 
+    data["service_times"] = service_times_sec 
     data["num_vehicles"] = 1
-    data["depot"] = data["num_locations"] - 1
+    data["depot"] = 0
     return data
 
 def print_solution(data, manager, routing, solution):
+    time_dimension = routing.GetDimensionOrDie("Time")
     total_time = 0
     for vehicle_id in range(data["num_vehicles"]):
         if not routing.IsVehicleUsed(solution, vehicle_id):
@@ -286,12 +289,19 @@ def print_solution(data, manager, routing, solution):
         plan_output = f"\nRoute for vehicle {vehicle_id}:\n"
         while not routing.IsEnd(index):
             node_index = manager.IndexToNode(index)
-            time_var = routing.GetDimensionOrDie("Time").CumulVar(index)
+            time_var = time_dimension.CumulVar(index)
             arrival = solution.Value(time_var)
-            plan_output += f" -> Node {node_index} Arrival({arrival})\n"
+            slack_var = time_dimension.SlackVar(index)
+            waiting_time = solution.Value(slack_var)
+            plan_output += (
+                f" -> Node {node_index} "
+                f"Arrival({arrival}) "
+                f"Waiting({waiting_time}) "
+                f"Window({data['time_windows'][node_index][0]}, {data['time_windows'][node_index][1]})\n"
+            )
             index = solution.Value(routing.NextVar(index))
         node_index = manager.IndexToNode(index)
-        time_var = routing.GetDimensionOrDie("Time").CumulVar(index)
+        time_var = time_dimension.CumulVar(index)
         arrival = solution.Value(time_var)
         plan_output += f" -> Node {node_index} Arrival({arrival})\n"
         total_time += arrival
@@ -300,6 +310,12 @@ def print_solution(data, manager, routing, solution):
 
 def main():
     data = create_data_model()
+
+    print("Depot index:", data["depot"])
+    for i in range(len(data["time_windows"])):
+        travel = data["time_matrix"][data["depot"]][i]
+        earliest, latest = data["time_windows"][i]
+        print(f"To node {i}: travel={travel}, window=({earliest},{latest})")
 
     manager = pywrapcp.RoutingIndexManager(
         data["num_locations"], data["num_vehicles"], data["depot"]
@@ -316,12 +332,34 @@ def main():
 
     routing.AddDimension(
         transit_callback_index,
-        0,
+        30 * 60,
         24 * 3600,
         False,
         "Time"
     )
     time_dimension = routing.GetDimensionOrDie("Time")
+
+    DRAW_TYPES = {"LTCT", "HHMT", "HHT"}
+
+    for location_idx in range(data["num_locations"]):
+        index = manager.NodeToIndex(location_idx)
+        start, end = data["time_windows"][location_idx]
+        patient_type = deduplicated_records[location_idx]["type"]
+
+        if patient_type in DRAW_TYPES:
+            buffer = 600
+            time_dimension.CumulVar(index).SetRange(start - buffer, start + buffer)
+        else:
+            time_dimension.CumulVar(index).SetRange(start, end)
+
+        routing.AddToAssignment(time_dimension.SlackVar(index))
+        time_dimension.SlackVar(index).SetValue(data["service_times"][location_idx])
+
+    depot_index = manager.NodeToIndex(data["depot"])
+    depot_start, depot_end = data["time_windows"][data["depot"]]
+    for vehicle_id in range(data["num_vehicles"]):
+        index = routing.Start(vehicle_id)
+        time_dimension.CumulVar(index).SetRange(depot_start, depot_end)
 
     for i in range(data["num_vehicles"]):
         routing.AddVariableMinimizedByFinalizer(time_dimension.CumulVar(routing.Start(i)))
@@ -335,6 +373,8 @@ def main():
     search_params.log_search = True
 
     solution = routing.SolveWithParameters(search_params)
+    status = routing.status()
+    print("Solver status code:", status)
 
     if solution:
         print_solution(data, manager, routing, solution)
@@ -343,3 +383,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -1,7 +1,35 @@
+# ------------------------
+# Python files
 __pycache__/
 *.py[cod]
 .env
 *.log
+*.json
+
+# Project-specific folders
 pdf_downloads/
 custom_files/
-*.json
+
+# ------------------------
+# Maven and Gradle files
+target/
+.gradle/
+build/
+
+# ------------------------
+# Eclipse, NetBeans, IntelliJ files
+/nbproject/
+*.ipr
+*.iws
+*.iml
+
+# Dotfiles (ignore everything starting with a dot, but allow specific files)
+.*
+!/.github/
+!.gitignore
+!.gitattributes
+!/.mvn/
+
+# ------------------------
+# macOS system files
+.DS_Store

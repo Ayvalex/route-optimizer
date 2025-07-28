@@ -110,13 +110,13 @@ for record in records:
 DROPOFF_NAME = os.getenv("DROPOFF_NAME")
 DROPOFF_ADDRESS = os.getenv("DROPOFF_ADDRESS")
 
-""" records.append({
+records.append({
                 "name": DROPOFF_NAME,
                 "address": DROPOFF_ADDRESS,
                 "type": "DROPOFF",
                 "draw_time": None,
                 "service_time": 30
-            }) """
+            })
 
 print()
 
@@ -158,9 +158,11 @@ for key, recs in grouped.items():
 for record in deduplicated_records:
     print(record)
 
-for row in deduplicated_records:
+for row in deduplicated_records:    
     if row["type"] == "HOME":
         row["time_window"] = ("04:00", "04:00")
+    if row["type"] == "DROPOFF":
+        row["time_window"] = ("21:00", "22:00")
     elif row["type"] == "LTC":
         row["time_window"] = ("04:00", "07:00")
     elif row["type"] == "HH":
@@ -266,4 +268,21 @@ service_times_sec = [r['service_time'] * 60 for r in deduplicated_records]
 print(time_windows_sec)
 print(service_times_sec)
 
+
+from datetime import datetime
+import time
+import json
+
+lats = [r["coords"]["lat"] for r in deduplicated_records]
+lngs = [r["coords"]["lng"] for r in deduplicated_records]
+
+for r in deduplicated_records:
+    if "coords" not in r or r["coords"] is None:
+        print(f"Missing coordinates for: {r['name']} → {r['address']}")
+
+south_west = [min(lats), min(lngs)]
+north_east = [max(lats), max(lngs)]
+
+print(south_west)
+print(north_east)
 

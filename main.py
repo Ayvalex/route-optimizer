@@ -286,3 +286,17 @@ north_east = [max(lats), max(lngs)]
 print(south_west)
 print(north_east)
 
+start_time = "2025-07-31T04:00:00"
+end_time = "2025-07-31T22:00:00"
+
+visits = []
+for i, r in enumerate(deduplicated_records[1:], start=1):
+    visits.append({
+        "id": f"visit{i}",
+        "name": f"{r["name"]} -- {r["type"]}",
+        "location": [r["coords"]["lat"], r["coords"]["lng"]],
+        "demand": 1,
+        "minStartTime": f"2025-07-31T{r['time_window'][0]}:00",
+        "maxEndTime": f"2025-07-31T{r['time_window'][1]}:00",
+        "serviceDuration": f"PT{r['service_time']}M"
+    })

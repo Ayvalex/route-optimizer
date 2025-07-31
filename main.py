@@ -300,3 +300,14 @@ for i, r in enumerate(deduplicated_records[1:], start=1):
         "maxEndTime": f"2025-07-31T{r['time_window'][1]}:00",
         "serviceDuration": f"PT{r['service_time']}M"
     })
+
+depot = deduplicated_records[0]
+vehicle = {
+    "id": "VehicleOne",
+    "capacity": 999,
+    "homeLocation": [depot["coords"]["lat"], depot["coords"]["lng"]],
+    "departureTime": start_time,
+    "visits": []
+}
+
+

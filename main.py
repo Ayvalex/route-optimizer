@@ -310,4 +310,16 @@ vehicle = {
     "visits": []
 }
 
+route_plan = {
+    "name": "MyRoutePlan",
+    "southWestCorner": south_west,
+    "northEastCorner": north_east,
+    "startDateTime": start_time,
+    "endDateTime": end_time,
+    "vehicles": [vehicle],
+    "visits": visits
+}
+
+print("Final payload:")
+print(json.dumps(route_plan, indent=2))
 

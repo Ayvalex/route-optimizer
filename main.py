@@ -347,4 +347,16 @@ print(json.dumps(solution["vehicles"], indent=2))
 
 print(json.dumps(solution.get("visits", []), indent=2))
 
+visit_lookup = {v["id"]: v for v in solution["visits"]}
+
+for vehicle in solution["vehicles"]:
+    print(f"\n{vehicle['id']} route:")
+    for visit_id in vehicle["visits"]:
+        visit = visit_lookup.get(visit_id)
+        if visit:
+            print(f"→ {visit['name']}")
+            print(f"   Arrival:   {visit['arrivalTime']}")
+            print(f"   Departure: {visit['departureTime']}")
+        else:
+            print(f"→ Visit ID {visit_id} not found!")
 

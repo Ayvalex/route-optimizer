@@ -323,3 +323,28 @@ route_plan = {
 print("Final payload:")
 print(json.dumps(route_plan, indent=2))
 
+response = requests.post("http://localhost:8080/route-plans", headers={"Content-Type": "application/json"}, json=route_plan)
+if not response.ok:
+    print("Failed to post:", response.status_code, response.text)
+    exit(1)
+else:
+    print(response.status_code)
+    print("works")
+
+job_id = response.text.strip()
+
+print("Solver Job ID:", job_id)
+
+while True:
+    solution = requests.get(f"http://localhost:8080/route-plans/{job_id}").json()
+    if solution.get("solverStatus") == "NOT_SOLVING":
+        print("Solving complete.\n")
+        break
+    print("Still solving...")
+    time.sleep(2)
+
+print(json.dumps(solution["vehicles"], indent=2))
+
+print(json.dumps(solution.get("visits", []), indent=2))
+
+

@@ -11,8 +11,8 @@ import random
 
 load_dotenv()
 URL = os.getenv("TARGET_URL")
-USERNAME = os.getenv("USERNAME")
-PASSWORD = os.getenv("PASSWORD")
+LOGIN_USERNAME = os.getenv("LOGIN_USERNAME")
+LOGIN_PASSWORD = os.getenv("LOGIN_PASSWORD")
 
 base_dir = os.path.dirname(os.path.abspath(__file__))  
 download_dir = os.path.join(base_dir, "pdf_downloads")
@@ -65,11 +65,11 @@ def get_next_workday():
 # Login
 username = wait.until(EC.visibility_of_element_located((By.NAME, "Username")))
 username.clear()
-username.send_keys(USERNAME)
+username.send_keys(LOGIN_USERNAME)
 
 password = wait.until(EC.visibility_of_element_located((By.NAME, "password")))
 password.clear()
-password.send_keys(PASSWORD)
+password.send_keys(LOGIN_PASSWORD)
 
 driver.find_element(By.XPATH, "//input[@type='submit']").click()
 

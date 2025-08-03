@@ -161,6 +161,28 @@ public class Visit implements LocationAware {
         return roundDurationToNextOrEqualMinutes(Duration.between(maxEndTime, arrivalTime.plus(serviceDuration)));
     }
 
+    //ADDED
+    @JsonIgnore
+    public long getServiceStartedTooEarlyInMinutes() {
+        if (getStartServiceTime() == null || getStartServiceTime().isAfter(minStartTime)) {
+            return 0;
+        }
+        return Duration.between(getStartServiceTime(), minStartTime).toMinutes();
+    }
+    //ADDED
+
+    //ADDED
+    @JsonIgnore
+    public long getIdleTimeInRoundedMinutes() {
+        if (arrivalTime == null || getStartServiceTime() == null) {
+            return 0;
+        }
+
+        Duration waitDuration = Duration.between(arrivalTime, getStartServiceTime());
+        return Math.max(0, roundDurationToNextOrEqualMinutes(waitDuration));
+    }
+    //ADDED
+
     private static long roundDurationToNextOrEqualMinutes(Duration duration) {
         var remainder = duration.minus(duration.truncatedTo(ChronoUnit.MINUTES));
         var minutes = duration.toMinutes();

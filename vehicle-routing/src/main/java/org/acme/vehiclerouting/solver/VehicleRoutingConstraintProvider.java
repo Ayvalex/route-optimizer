@@ -13,6 +13,10 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
     public static final String VEHICLE_CAPACITY = "vehicleCapacity";
     public static final String SERVICE_FINISHED_AFTER_MAX_END_TIME = "serviceFinishedAfterMaxEndTime";
     public static final String MINIMIZE_TRAVEL_TIME = "minimizeTravelTime";
+    //ADDED
+    public static final String SERVICE_STARTED_BEFORE_MIN_START_TIME = "serviceStartedBeforeMinStartTime";
+    public static final String MINIMIZE_IDLE_TIME = "minimizeIdleTime";
+    //ADDED
 
     @Override
     public Constraint[] defineConstraints(ConstraintFactory factory) {
@@ -21,6 +25,7 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
                 serviceFinishedAfterMaxEndTime(factory),
                 minimizeTravelTime(factory),
                 //ADDED
+                serviceStartedBeforeMinStartTime(factory),
                 minimizeIdleTime(factory)
                 //ADDED
         };
@@ -46,6 +51,17 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
                 .asConstraint(SERVICE_FINISHED_AFTER_MAX_END_TIME);
     }
 
+    //ADDED
+    protected Constraint serviceStartedBeforeMinStartTime(ConstraintFactory factory) {
+        return factory.forEach(Visit.class)
+            .filter(visit -> visit.getStartServiceTime() != null &&
+                             visit.getStartServiceTime().isBefore(visit.getMinStartTime()))
+            .penalizeLong(HardSoftLongScore.ONE_HARD,
+                          Visit::getServiceStartedTooEarlyInMinutes)
+            .asConstraint(SERVICE_STARTED_BEFORE_MIN_START_TIME);
+    }
+    //ADDED
+
     // ************************************************************************
     // Soft constraints
     // ************************************************************************
@@ -59,11 +75,11 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
 
     //ADDED
     protected Constraint minimizeIdleTime(ConstraintFactory factory) {
-    return factory.forEach(Visit.class)
-        .filter(visit -> visit.getArrivalTime() != null && visit.getStartServiceTime() != null)
-        .penalizeLong(HardSoftLongScore.ofSoft(10),
-            Visit::getIdleTimeInRoundedMinutes)
-        .asConstraint("minimizeIdleTime");
+        return factory.forEach(Visit.class)
+            .filter(visit -> visit.getArrivalTime() != null && visit.getStartServiceTime() != null)
+            .penalizeLong(HardSoftLongScore.ofSoft(10),
+                Visit::getIdleTimeInRoundedMinutes)
+            .asConstraint(MINIMIZE_IDLE_TIME);
     }
     //ADDED
 }

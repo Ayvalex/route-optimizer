@@ -19,7 +19,10 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
         return new Constraint[] {
                 vehicleCapacity(factory),
                 serviceFinishedAfterMaxEndTime(factory),
-                minimizeTravelTime(factory)
+                minimizeTravelTime(factory),
+                //ADDED
+                minimizeIdleTime(factory)
+                //ADDED
         };
     }
 
@@ -53,4 +56,14 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
                         Vehicle::getTotalDrivingTimeSeconds)
                 .asConstraint(MINIMIZE_TRAVEL_TIME);
     }
+
+    //ADDED
+    protected Constraint minimizeIdleTime(ConstraintFactory factory) {
+    return factory.forEach(Visit.class)
+        .filter(visit -> visit.getArrivalTime() != null && visit.getStartServiceTime() != null)
+        .penalizeLong(HardSoftLongScore.ofSoft(10),
+            Visit::getIdleTimeInRoundedMinutes)
+        .asConstraint("minimizeIdleTime");
+    }
+    //ADDED
 }

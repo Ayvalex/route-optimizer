@@ -16,6 +16,11 @@ public class Location {
     @JsonIgnore
     private Map<Location, Long> drivingTimeSeconds;
 
+    //ADDED
+    @JsonIgnore 
+    private int index;
+    //ADDED
+
     @JsonCreator
     public Location(@JsonProperty("latitude") double latitude, @JsonProperty("longitude") double longitude) {
         this.latitude = latitude;
@@ -52,6 +57,18 @@ public class Location {
     public long getDrivingTimeTo(Location location) {
         return drivingTimeSeconds.get(location);
     }
+
+    //ADDED
+    public int getIndex() { 
+        return index;
+    }
+    //ADDED
+
+    //ADDED
+    public void setIndex(int index) {
+        this.index = index;
+    }
+    //ADDED
 
     @Override
     public String toString() {

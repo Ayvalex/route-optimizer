@@ -268,8 +268,19 @@ service_times_sec = [r['service_time'] * 60 for r in deduplicated_records]
 print(time_windows_sec)
 print(service_times_sec)
 
-with open("time_matrix.json", "w") as f:
-    json.dump(time_matrix, f) 
+""" with open("time_matrix.json", "w") as f:
+    json.dump(time_matrix, f)  """
+
+import os
+import json
+
+solver_resource_path = os.path.join("vehicle-routing", "src", "main", "resources", "time_matrix.json")
+
+os.makedirs(os.path.dirname(solver_resource_path), exist_ok=True)
+
+with open(solver_resource_path, "w") as f:
+    json.dump(time_matrix, f)
+
 
 from datetime import datetime
 import time

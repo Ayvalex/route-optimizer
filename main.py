@@ -49,7 +49,7 @@ records.append({
                 "service_time": 0
             })
 
-for pdf_file in pdf_files:
+for i, pdf_file in enumerate(pdf_files):
     pdf_path = os.path.join(folder_path, pdf_file)
 
     doc = fitz.open(pdf_path)
@@ -72,7 +72,10 @@ for pdf_file in pdf_files:
 
             draw_time = extract_draw_time(draw_time_section)
             has_draw_time = bool(draw_time)
-            has_home = keyword_present(location_section, "home")
+            if i == 0:
+                has_home = True
+            else:
+                has_home = False
             has_amcah = keyword_present(page_text, "amcah")
 
             # No draw time, no amcah, no home - LTC
@@ -160,9 +163,9 @@ for record in deduplicated_records:
 
 for row in deduplicated_records:    
     if row["type"] == "HOME":
-        row["time_window"] = ("04:00", "04:00")
+        row["time_window"] = ("06:00", "06:00")
     if row["type"] == "DROPOFF":
-        row["time_window"] = ("21:00", "22:00")
+        row["time_window"] = ("07:00", "22:00")
     elif row["type"] == "LTC":
         row["time_window"] = ("04:00", "07:00")
     elif row["type"] == "HH":
@@ -299,14 +302,15 @@ north_east = [max(lats), max(lngs)]
 print(south_west)
 print(north_east)
 
-start_time = "2025-07-31T04:00:00"
+start_time = "2025-07-31T05:00:00"
 end_time = "2025-07-31T22:00:00"
 
 visits = []
 for i, r in enumerate(deduplicated_records[1:], start=1):
     visits.append({
         "id": f"visit{i}",
-        "name": f"{r["name"]} -- {r["type"]}",
+        "name": f"{r["name"]} -- {r["type"]} -- {r["time_window"]}",
+        "type": f"{r["type"]}",
         "location": [r["coords"]["lat"], r["coords"]["lng"]],
         "demand": 1,
         "minStartTime": f"2025-07-31T{r['time_window'][0]}:00",
@@ -333,8 +337,8 @@ route_plan = {
     "visits": visits
 }
 
-print("Final payload:")
-print(json.dumps(route_plan, indent=2))
+#print("Final payload:")
+#print(json.dumps(route_plan, indent=2))
 
 response = requests.post("http://localhost:8080/route-plans", headers={"Content-Type": "application/json"}, json=route_plan)
 if not response.ok:
@@ -356,9 +360,9 @@ while True:
     print("Still solving...")
     time.sleep(2)
 
-print(json.dumps(solution["vehicles"], indent=2))
+# print(json.dumps(solution["vehicles"], indent=2))
 
-print(json.dumps(solution.get("visits", []), indent=2))
+# print(json.dumps(solution.get("visits", []), indent=2))
 
 visit_lookup = {v["id"]: v for v in solution["visits"]}
 

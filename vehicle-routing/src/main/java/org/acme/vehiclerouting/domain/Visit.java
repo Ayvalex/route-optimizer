@@ -23,6 +23,7 @@ public class Visit implements LocationAware {
     @PlanningId
     private String id;
     private String name;
+    private String type; //ADDED
     private Location location;
     private int demand;
     private LocalDateTime minStartTime;
@@ -41,10 +42,11 @@ public class Visit implements LocationAware {
     public Visit() {
     }
 
-    public Visit(String id, String name, Location location, int demand,
+    public Visit(String id, String name, String type, Location location, int demand,
                  LocalDateTime minStartTime, LocalDateTime maxEndTime, Duration serviceDuration) {
         this.id = id;
         this.name = name;
+        this.type = type; //ADDED
         this.location = location;
         this.demand = demand;
         this.minStartTime = minStartTime;
@@ -62,6 +64,11 @@ public class Visit implements LocationAware {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    //ADDED
+    public String getType() {
+        return type;
     }
 
     @Override
@@ -169,7 +176,6 @@ public class Visit implements LocationAware {
         }
         return Duration.between(getStartServiceTime(), minStartTime).toMinutes();
     }
-    //ADDED
 
     //ADDED
     @JsonIgnore
@@ -181,7 +187,24 @@ public class Visit implements LocationAware {
         Duration waitDuration = Duration.between(arrivalTime, getStartServiceTime());
         return Math.max(0, roundDurationToNextOrEqualMinutes(waitDuration));
     }
+
     //ADDED
+    @JsonIgnore
+    public boolean isDropoff() {
+        return "DROPOFF".equalsIgnoreCase(this.getType()); 
+    }
+
+    //ADDED
+    @JsonIgnore
+    public Visit findNextVisit() {
+        if (vehicle == null) return null;
+        var visits = vehicle.getVisits();
+        int index = visits.indexOf(this);
+        if (index != -1 && index < visits.size() - 1) {
+            return visits.get(index + 1);
+        }
+        return null;
+    }
 
     private static long roundDurationToNextOrEqualMinutes(Duration duration) {
         var remainder = duration.minus(duration.truncatedTo(ChronoUnit.MINUTES));

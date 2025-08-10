@@ -1,5 +1,6 @@
 package org.acme.vehiclerouting.domain;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
@@ -14,10 +15,12 @@ import ai.timefold.solver.core.api.solver.SolverStatus;
 
 import org.acme.vehiclerouting.domain.geo.DrivingTimeCalculator;
 import org.acme.vehiclerouting.domain.geo.HaversineDrivingTimeCalculator;
+import org.acme.vehiclerouting.domain.geo.MatrixDrivingTimeCalculator;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * The plan for routing vehicles to visits, including:
@@ -87,8 +90,29 @@ public class VehicleRoutePlan {
                 vehicles.stream().map(Vehicle::getHomeLocation),
                 visits.stream().map(Visit::getLocation)).toList();
 
-        DrivingTimeCalculator drivingTimeCalculator = HaversineDrivingTimeCalculator.getInstance();
+        //ADDED
+        for (int i = 0; i < locations.size(); i++) {
+            locations.get(i).setIndex(i);
+        }
+
+        ObjectMapper mapper = new ObjectMapper();
+        long[][] matrix;
+        try {
+            var inputStream = getClass().getClassLoader().getResourceAsStream("time_matrix.json");
+            if (inputStream == null) {
+                throw new RuntimeException("Could not find time_matrix.json in resources.");
+            }
+            matrix = mapper.readValue(inputStream, long[][].class);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load driving time matrix from file", e);
+        }
+
+        DrivingTimeCalculator drivingTimeCalculator = new MatrixDrivingTimeCalculator(matrix);
         drivingTimeCalculator.initDrivingTimeMaps(locations);
+        //ADDED
+
+        //DrivingTimeCalculator drivingTimeCalculator = HaversineDrivingTimeCalculator.getInstance();
+        //drivingTimeCalculator.initDrivingTimeMaps(locations);
     }
 
     public String getName() {

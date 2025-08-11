@@ -16,6 +16,7 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
     public static final String SERVICE_STARTED_BEFORE_MIN_START_TIME = "serviceStartedBeforeMinStartTime"; //ADDED
     public static final String MINIMIZE_IDLE_TIME = "minimizeIdleTime"; //ADDED
     public static final String DROPOFF_MUST_BE_LAST="dropoffMustBeLast"; //ADDED
+    public static final String MINIMIZE_ROUTE_DURATION="minimizeRouteDuration"; //ADDED
 
     @Override
     public Constraint[] defineConstraints(ConstraintFactory factory) {
@@ -25,7 +26,8 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
                 minimizeTravelTime(factory),
                 serviceStartedBeforeMinStartTime(factory), //ADDED
                 minimizeIdleTime(factory), //ADDED
-                dropoffMustBeLast(factory) //ADDED
+                dropoffMustBeLast(factory), //ADDED
+                minimizeRouteDuration(factory) //ADDED
         };
     }
 
@@ -85,6 +87,18 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
             .penalizeLong(HardSoftLongScore.ofSoft(10),
                 Visit::getIdleTimeInRoundedMinutes)
             .asConstraint(MINIMIZE_IDLE_TIME);
+    }
+
+    //ADDED
+    protected Constraint minimizeRouteDuration(ConstraintFactory factory) {
+    return factory.forEach(Vehicle.class)
+            .filter(vehicle -> vehicle.getLastVisit() != null)
+            .penalizeLong(HardSoftLongScore.ofSoft(200),
+                    vehicle -> java.time.Duration.between(
+                            vehicle.getRouteStartTime(),
+                            vehicle.getRouteEndTime()
+                    ).toMinutes())
+            .asConstraint(MINIMIZE_ROUTE_DURATION);
     }
 
 }

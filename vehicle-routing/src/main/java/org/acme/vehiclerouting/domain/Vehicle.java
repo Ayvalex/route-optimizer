@@ -124,6 +124,41 @@ public class Vehicle implements LocationAware {
         return lastVisit.getDepartureTime().plusSeconds(lastVisit.getLocation().getDrivingTimeTo(homeLocation));
     }
 
+    //ADDED
+    @JsonIgnore
+    public Visit getLastVisit() {
+        if (visits == null || visits.isEmpty()) {
+            return null;
+        }
+        return visits.get(visits.size() - 1);
+    }
+
+    //ADDED
+    @JsonIgnore
+    public LocalDateTime getRouteEndTime() {
+        if (visits == null || visits.isEmpty()) {
+            return departureTime;
+        }
+        Visit lastVisit = getLastVisit();
+        return lastVisit.getDepartureTime()
+                .plusSeconds(lastVisit.getLocation().getDrivingTimeTo(homeLocation));
+    }
+
+    //ADDED
+    @JsonIgnore
+    public Visit getFirstVisit() {
+        if (visits == null || visits.isEmpty()) {
+            return null;
+        }
+        return visits.get(0);
+    }
+
+    //ADDED
+    @JsonIgnore
+    public LocalDateTime getRouteStartTime() {
+        return departureTime;
+    }
+
     @Override
     public String toString() {
         return id;

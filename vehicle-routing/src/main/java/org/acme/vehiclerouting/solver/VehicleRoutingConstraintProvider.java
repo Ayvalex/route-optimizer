@@ -76,7 +76,7 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
     protected Constraint minimizeTravelTime(ConstraintFactory factory) {
         return factory.forEach(Vehicle.class)
                 .penalizeLong(HardSoftLongScore.ONE_SOFT,
-                        Vehicle::getTotalDrivingTimeSeconds)
+                        vehicle -> vehicle.getTotalDrivingTimeSeconds() / 60)
                 .asConstraint(MINIMIZE_TRAVEL_TIME);
     }
 
@@ -84,7 +84,7 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
     protected Constraint minimizeIdleTime(ConstraintFactory factory) {
         return factory.forEach(Visit.class)
             .filter(visit -> visit.getArrivalTime() != null && visit.getStartServiceTime() != null)
-            .penalizeLong(HardSoftLongScore.ofSoft(10),
+            .penalizeLong(HardSoftLongScore.ofSoft(100),
                 Visit::getIdleTimeInRoundedMinutes)
             .asConstraint(MINIMIZE_IDLE_TIME);
     }

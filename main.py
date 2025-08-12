@@ -78,13 +78,6 @@ for i, pdf_file in enumerate(pdf_files):
                 has_home = False
             has_amcah = keyword_present(page_text, "amcah")
 
-            # No draw time, no amcah, no home - LTC
-            # Draw time, no amcah, no home - LTCT
-            # No draw time, no amcah, home - HH
-            # Draw time, no amcah, home - HHT
-            # No draw time, amcah, home - HHM
-            # Draw time, amcah, home - HHMT
-
             type_lookup = {
                 (False, False, False): "LTC",
                 (True,  False, False): "LTCT",
@@ -106,9 +99,6 @@ for i, pdf_file in enumerate(pdf_files):
             })
 
     doc.close()
-
-for record in records:
-    print(record)
 
 DROPOFF_NAME = os.getenv("DROPOFF_NAME")
 DROPOFF_ADDRESS = os.getenv("DROPOFF_ADDRESS")
@@ -214,8 +204,8 @@ def geocode_address(address):
 for record in deduplicated_records:
     coords = geocode_address(record["address"])
     record["coords"] = coords
-    """ if coords:
-        print(f"{record['address']} → {coords}") """
+    if coords:
+        print(f"{record['address']} → {coords}") 
 
 #print()
 
@@ -257,8 +247,8 @@ print()
 for row in time_matrix:
     print(row)
 
-""" with open("time_matrix.json", "w") as f:
-    json.dump(time_matrix, f)  """
+with open("time_matrix.json", "w") as f:
+    json.dump(time_matrix, f)  
 
 import os
 import json
@@ -362,4 +352,3 @@ for vehicle in solution["vehicles"]:
             print(f"   Departure: {visit['departureTime']}")
         else:
             print(f"→ Visit ID {visit_id} not found!")
-

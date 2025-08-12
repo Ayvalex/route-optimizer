@@ -94,7 +94,8 @@ public class VehicleRoutePlan {
         for (int i = 0; i < locations.size(); i++) {
             locations.get(i).setIndex(i);
         }
-
+        
+        //ADDED
         ObjectMapper mapper = new ObjectMapper();
         long[][] matrix;
         try {
@@ -107,9 +108,8 @@ public class VehicleRoutePlan {
             throw new RuntimeException("Failed to load driving time matrix from file", e);
         }
 
-        DrivingTimeCalculator drivingTimeCalculator = new MatrixDrivingTimeCalculator(matrix);
-        drivingTimeCalculator.initDrivingTimeMaps(locations);
-        //ADDED
+        DrivingTimeCalculator drivingTimeCalculator = new MatrixDrivingTimeCalculator(matrix); //ADDED
+        drivingTimeCalculator.initDrivingTimeMaps(locations); //ADDED
 
         //DrivingTimeCalculator drivingTimeCalculator = HaversineDrivingTimeCalculator.getInstance();
         //drivingTimeCalculator.initDrivingTimeMaps(locations);

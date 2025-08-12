@@ -8,6 +8,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import time
 import random
+import shutil
 
 load_dotenv()
 URL = os.getenv("TARGET_URL")
@@ -43,6 +44,11 @@ driver.maximize_window()
 
 wait = WebDriverWait(driver, 10)
 
+def clear_download_folder(folder):
+    if os.path.exists(folder):
+        shutil.rmtree(folder)
+    os.makedirs(folder)
+
 def human_delay(min_seconds=4.0, max_seconds=6.0):
     time.sleep(random.uniform(min_seconds, max_seconds))
 
@@ -61,6 +67,22 @@ def get_next_workday():
 
     next_workday = today + timedelta(days=delta)
     return next_workday.strftime("%m/%d/%Y")
+
+def rename_pdfs(download_dir):
+    pdfs = sorted(
+        [f for f in os.listdir(download_dir) if f.lower().endswith(".pdf")],
+        key=lambda f: os.path.getmtime(os.path.join(download_dir, f))
+    )
+
+    if len(pdfs) != 2:
+        raise ValueError(f"Expected 2 PDFs, found {len(pdfs)}")
+    
+    date_str = get_next_workday().replace("/", "-") 
+
+    os.rename(os.path.join(download_dir, pdfs[0]), os.path.join(download_dir, f"hh_{date_str}.pdf"))
+    os.rename(os.path.join(download_dir, pdfs[1]), os.path.join(download_dir, f"ltc_{date_str}.pdf"))
+
+clear_download_folder(download_dir)
 
 # Login
 username = wait.until(EC.visibility_of_element_located((By.NAME, "Username")))
@@ -99,3 +121,10 @@ wait.until(EC.invisibility_of_element_located((By.ID, "loading")))
 
 ltc_button = wait.until(EC.visibility_of_element_located((By.XPATH, "//input[@value='Print All LTC Orders']")))
 ltc_button.click()
+
+time.sleep(10)
+
+rename_pdfs(download_dir)
+
+
+

@@ -24,6 +24,7 @@ public class Visit implements LocationAware {
     private String id;
     private String name;
     private String type; //ADDED
+    private String address; //ADDED
     private Location location;
     private int demand;
     private LocalDateTime minStartTime;
@@ -42,11 +43,12 @@ public class Visit implements LocationAware {
     public Visit() {
     }
 
-    public Visit(String id, String name, String type, Location location, int demand,
+    public Visit(String id, String name, String type, String address, Location location, int demand,
                  LocalDateTime minStartTime, LocalDateTime maxEndTime, Duration serviceDuration) {
         this.id = id;
         this.name = name;
         this.type = type; //ADDED
+        this.address = address; //ADDED
         this.location = location;
         this.demand = demand;
         this.minStartTime = minStartTime;
@@ -69,6 +71,16 @@ public class Visit implements LocationAware {
     //ADDED
     public String getType() {
         return type;
+    }
+
+    //ADDED
+    public String getAddress() {
+        return address;
+    }
+
+    //ADDED
+    public void setAddress(String address) {
+        this.address = address;
     }
 
     @Override

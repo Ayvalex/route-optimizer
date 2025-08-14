@@ -24,7 +24,7 @@ public class VehicleRoutingConstraintProvider implements ConstraintProvider {
                 vehicleCapacity(factory),
                 serviceFinishedAfterMaxEndTime(factory),
                 minimizeTravelTime(factory),
-                serviceStartedBeforeMinStartTime(factory), //ADDED
+                //serviceStartedBeforeMinStartTime(factory), //ADDED
                 minimizeIdleTime(factory), //ADDED
                 dropoffMustBeLast(factory), //ADDED
                 minimizeRouteDuration(factory) //ADDED

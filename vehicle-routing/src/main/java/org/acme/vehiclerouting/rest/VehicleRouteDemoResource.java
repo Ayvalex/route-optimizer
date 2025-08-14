@@ -190,6 +190,7 @@ public class VehicleRouteDemoResource {
                     String.valueOf(visitSequence.incrementAndGet()),
                     nameSupplier.get(),
                     "placeholder_type", //ADDED,
+                    "placeholder_address", //ADDED
                     new Location(latitudes.nextDouble(), longitudes.nextDouble()),
                     demand.nextInt(),
                     minStartTime,

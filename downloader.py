@@ -49,7 +49,7 @@ def clear_download_folder(folder):
         shutil.rmtree(folder)
     os.makedirs(folder)
 
-def human_delay(min_seconds=4.0, max_seconds=6.0):
+def human_delay(min_seconds=5.0, max_seconds=7.0):
     time.sleep(random.uniform(min_seconds, max_seconds))
 
 def get_next_workday():

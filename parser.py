@@ -1,7 +1,6 @@
 import fitz
 import os
 import re
-from config import PDF_PASSWORD, KEYWORD
 
 type_priority = {
     "HH": 1, "HHT": 2, "HHM": 3, "HHMT": 4,
@@ -51,8 +50,8 @@ def determine_type(has_draw_time, has_amcah, has_home):
     }
     return type_lookup[(has_draw_time, has_amcah, has_home)]
 
-def parse_page(page_text, pdf_filename, keyword=KEYWORD):
-    if keyword.lower() not in page_text.lower():
+def parse_page(page_text, pdf_filename):
+    if not page_text.strip():
         return None
 
     name = extract_search_pattern(r"Name\s*(.*?)\s*MRN", page_text)

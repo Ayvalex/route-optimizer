@@ -4,7 +4,9 @@ from valhalla import get_time_matrix, save_time_matrix
 from solver import build_route_plan, post_route_plan, poll_for_solution, print_solution
 from parser import get_pdfs, open_pdf, parse_page
 from visit import deduplicate_visits, assign_time_window
+from map import plot_solution_map
 from datetime import datetime, timedelta
+import webbrowser
 
 def main():
     folder_path = 'pdf_downloads'
@@ -26,7 +28,10 @@ def main():
 
         for page in doc:
             page_text = page.get_text()
-            visit = parse_page(page_text, pdf_path)
+            try:
+                visit = parse_page(page_text, pdf_path)
+            except:
+                continue
             if visit:
                 visits.append(visit)
 
@@ -53,6 +58,9 @@ def main():
     if job_id:
         solution = poll_for_solution(job_id)
         print_solution(solution)
+        map = plot_solution_map(solution)
+        webbrowser.open(map)
+
 
 if __name__ == "__main__":
     main()

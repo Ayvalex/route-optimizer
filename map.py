@@ -1,5 +1,7 @@
 import folium
 from folium.features import DivIcon
+from folium import Element
+import math
 
 def create_map(lat, lng, zoom_start=11):
     return folium.Map(location=[lat, lng], zoom_start=zoom_start)
@@ -57,11 +59,32 @@ def add_visit_markers(m, visits, ordered_ids):
             )
         ).add_to(m)
 
+def add_sidebars(m, visits, ordered_ids):
+    visit_lookup = {v["id"]: v for v in visits}
+    total_stops = len(ordered_ids)
+    half = math.ceil(total_stops / 2)
+    left_stops = ordered_ids[:half]
+    right_stops = ordered_ids[half:]
+
+    left_html = "<div style='position: fixed; top:25px; left:10px; width:250px; height:90%; overflow-y:auto; background-color:white; padding:10px; box-shadow:0 0 10px rgba(0,0,0,0.3); z-index:9999; font-size:10pt; font-family:Arial, sans-serif;'><h4>Stops</h4><ol>"
+    for vid in left_stops:
+        left_html += f"<li>{visit_lookup[vid]['address']}</li>"
+    left_html += "</ol></div>"
+
+    right_html = "<div style='position: fixed; top:25px; right:10px; width:250px; height:90%; overflow-y:auto; background-color:white; padding:10px; box-shadow:0 0 10px rgba(0,0,0,0.3); z-index:9999; font-size:10pt; font-family:Arial, sans-serif;'><h4>&nbsp;</h4><ol start='{start}'>".format(start=len(left_stops)+1)
+    for vid in right_stops:
+        right_html += f"<li>{visit_lookup[vid]['address']}</li>"
+    right_html += "</ol></div>"
+
+    m.get_root().html.add_child(Element(left_html))
+    m.get_root().html.add_child(Element(right_html))
+
 def plot_solution_map(solution, output_file="route_map.html"):
     vehicle = solution["vehicles"][0]
     m = create_map(*vehicle["homeLocation"])
     add_home_marker(m, *vehicle["homeLocation"])
     add_visit_markers(m, solution["visits"], vehicle["visits"])
+    add_sidebars(m, solution["visits"], vehicle["visits"])
     m.save(output_file)
     return output_file 
 

@@ -83,12 +83,12 @@ def add_sidebars(m, visits, ordered_ids):
     left_stops = ordered_ids[:half]
     right_stops = ordered_ids[half:]
 
-    left_html = "<div style='position: fixed; top:25px; left:10px; width:250px; height:90%; overflow-y:auto; background-color:white; padding:10px; box-shadow:0 0 10px rgba(0,0,0,0.3); z-index:9999; font-size:10pt; font-family:Arial, sans-serif;'><h4>Stops</h4><ol>"
+    left_html = "<div style='position: fixed; top:75px; left:10px; width:250px; height:90%; overflow-y:auto; background-color:white; padding:10px; box-shadow:0 0 10px rgba(0,0,0,0.3); z-index:9999; font-size:10pt; font-family:Arial, sans-serif;'><h4>Stops</h4><ol>"
     for vid in left_stops:
         left_html += f"<li>{visit_lookup[vid]['address']}</li>"
     left_html += "</ol></div>"
 
-    right_html = "<div style='position: fixed; top:25px; right:10px; width:250px; height:90%; overflow-y:auto; background-color:white; padding:10px; box-shadow:0 0 10px rgba(0,0,0,0.3); z-index:9999; font-size:10pt; font-family:Arial, sans-serif;'><h4>&nbsp;</h4><ol start='{start}'>".format(start=len(left_stops)+1)
+    right_html = "<div style='position: fixed; top:75px; right:10px; width:250px; height:90%; overflow-y:auto; background-color:white; padding:10px; box-shadow:0 0 10px rgba(0,0,0,0.3); z-index:9999; font-size:10pt; font-family:Arial, sans-serif;'><h4>&nbsp;</h4><ol start='{start}'>".format(start=len(left_stops)+1)
     for vid in right_stops:
         right_html += f"<li>{visit_lookup[vid]['address']}</li>"
     right_html += "</ol></div>"

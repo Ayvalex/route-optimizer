@@ -21,7 +21,7 @@ def build_visits_payload(visits, start_time):
     for i, v in enumerate(visits[1:], start=1):
         visit_payloads.append({
             "id": f"visit{i}",
-            "name": f"{v['name']} - {v["type"]}",
+            "name": f"{v['name']} - {v["time_window"]}",
             "type": v["type"],
             "address": v["address"],
             "location": [v["coords"]["lat"], v["coords"]["lng"]],
@@ -92,10 +92,10 @@ def print_solution(solution):
 
     for vehicle in solution.get("vehicles", []):
         print(f"\n{vehicle['id']} route:")
-        for visit_id in vehicle.get("visits", []):
+        for index, visit_id in enumerate(vehicle.get("visits", [])):
             visit = visit_lookup.get(visit_id)
             if visit:
-                print(f"→ {visit['name']}")
+                print(f"{index + 1} {visit['name']}")
                 print(f"   Arrival:   {visit['arrivalTime']}")
                 print(f"   Departure: {visit['departureTime']}")
             else:

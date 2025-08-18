@@ -31,11 +31,27 @@ def add_home_marker(m, lat, lng):
     ).add_to(m)
 
 def add_visit_markers(m, visits, ordered_ids):
+    visit_lookup = {v["id"]: v for v in visits}
+
+    location_counts = {}
+    for v in visits:
+        loc = tuple(v["location"])
+        location_counts[loc] = location_counts.get(loc, 0) + 1
+
     for idx, visit_id in enumerate(ordered_ids, start=1):
-        visit = {v["id"]: v for v in visits}[visit_id]
+        visit = visit_lookup[visit_id]
         lat, lng = visit["location"]
         visit_type = visit.get("type", "")
-        inner_color = "#73605B" if visit_type in ["LTC", "LTCT"] else "#408EC6"
+
+        if visit_type in ["LTC", "LTCT"]:
+            inner_color = "#73605B"
+        elif visit_type == "DROPOFF":
+            inner_color = "#962E2A"
+        else:
+            inner_color = "#408EC6"
+
+        border_color = "#330000" if location_counts[(lat, lng)] > 1 else "#1E2761"
+
         folium.Marker(
             location=(lat, lng),
             icon=DivIcon(
@@ -46,7 +62,7 @@ def add_visit_markers(m, visits, ordered_ids):
                     background-color: {inner_color};
                     color: white;
                     border-radius: 50%;
-                    border: 2px solid #1E2761;
+                    border: 2px solid {border_color};
                     text-align: center;
                     font-size: 11pt;
                     font-weight: bold;
@@ -58,6 +74,7 @@ def add_visit_markers(m, visits, ordered_ids):
                 """
             )
         ).add_to(m)
+
 
 def add_sidebars(m, visits, ordered_ids):
     visit_lookup = {v["id"]: v for v in visits}
@@ -79,12 +96,29 @@ def add_sidebars(m, visits, ordered_ids):
     m.get_root().html.add_child(Element(left_html))
     m.get_root().html.add_child(Element(right_html))
 
+def add_finer_zoom(m):
+    smooth_zoom_js = """
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var map_id = document.getElementsByClassName('folium-map')[0].id;
+        var leaflet_map = window[map_id];
+        leaflet_map.whenReady(function() {
+            leaflet_map.options.wheelPxPerZoomLevel = 120;
+            leaflet_map.options.zoomSnap = 0.25;
+            leaflet_map.options.zoomDelta = 0.25;
+        });
+    });
+    </script>
+    """
+    m.get_root().html.add_child(Element(smooth_zoom_js))
+
 def plot_solution_map(solution, output_file="route_map.html"):
     vehicle = solution["vehicles"][0]
     m = create_map(*vehicle["homeLocation"])
     add_home_marker(m, *vehicle["homeLocation"])
     add_visit_markers(m, solution["visits"], vehicle["visits"])
     add_sidebars(m, solution["visits"], vehicle["visits"])
+    add_finer_zoom(m)
     m.save(output_file)
     return output_file 
 
